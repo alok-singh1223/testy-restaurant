@@ -51,8 +51,8 @@ pipeline {
                     bat '''
                         kubectl apply -f k8s/deployment.yaml
                         kubectl apply -f k8s/service.yaml
-                        kubectl set image deployment/restaurantly restaurantly=%DOCKER_IMAGE%:%IMAGE_TAG%
-                        kubectl rollout status deployment/restaurantly --timeout=5m
+                        kubectl set image deployment/tasty-restaurant restaurantly=%DOCKER_IMAGE%:%IMAGE_TAG%
+                        kubectl rollout status deployment/tasty-restaurant --timeout=5m
                     '''
                 }
             }
