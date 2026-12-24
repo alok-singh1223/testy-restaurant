@@ -20,8 +20,8 @@ pipeline {
 
         stage('Build image') {
             steps {
-                sh 'docker build --pull -t ${DOCKER_IMAGE}:${IMAGE_TAG} .'
-                sh 'docker tag ${DOCKER_IMAGE}:${IMAGE_TAG} ${DOCKER_IMAGE}:latest'
+                bat 'docker build --pull -t %DOCKER_IMAGE%:%IMAGE_TAG% .'
+                bat 'docker tag %DOCKER_IMAGE%:%IMAGE_TAG% %DOCKER_IMAGE%:latest'
             }
         }
 
@@ -34,11 +34,10 @@ pipeline {
                         passwordVariable: 'DOCKER_PASSWORD'
                     )
                 ]) {
-                    sh '''
-                        printf '%s' "$DOCKER_PASSWORD" |
-                            docker login --username "$DOCKER_USERNAME" --password-stdin
-                        docker push ${DOCKER_IMAGE}:${IMAGE_TAG}
-                        docker push ${DOCKER_IMAGE}:latest
+                    bat '''
+                        powershell -NoProfile -Command "$env:DOCKER_PASSWORD | docker login --username $env:DOCKER_USERNAME --password-stdin"
+                        docker push %DOCKER_IMAGE%:%IMAGE_TAG%
+                        docker push %DOCKER_IMAGE%:latest
                     '''
                 }
             }
@@ -52,8 +51,7 @@ pipeline {
                     bat '''
                         kubectl apply -f k8s/deployment.yaml
                         kubectl apply -f k8s/service.yaml
-                        kubectl set image deployment/restaurantly \
-                            restaurantly=${DOCKER_IMAGE}:${IMAGE_TAG}
+                        kubectl set image deployment/restaurantly restaurantly=%DOCKER_IMAGE%:%IMAGE_TAG%
                         kubectl rollout status deployment/restaurantly --timeout=5m
                     '''
                 }
@@ -63,7 +61,7 @@ pipeline {
 
     post {
         always {
-            sh 'docker logout || true'
+            bat 'docker logout || exit /b 0'
         }
     }
 }
